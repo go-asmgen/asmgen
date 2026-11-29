@@ -654,7 +654,11 @@ func (c *Kernels) Pass512(f *emit.File, name string, r int) {
 // is finished with one 256-bit and/or one 128-bit step. The constants table
 // is Pass512's.
 func (c *Kernels) Last512(f *emit.File, name string, r int) {
-	check("Last512", r, 2, 4, 8)
+	check("Last512", r, 2, 4, 8, 12)
+	if r == 12 {
+		c.last12z512(f, name)
+		return
+	}
 	sig := asm.Layout(
 		[]string{"cc", "ch", "k", "l1"},
 		[]asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}, nil, nil,

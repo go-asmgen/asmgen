@@ -127,3 +127,53 @@ func (c *Kernels) pass12z512(f *emit.File, name string) {
 		Ret()
 	f.Add(b.Func())
 }
+
+// last12z512 emits Last512's radix-12 final pass (ido == 1): four blocks per
+// ZMM register (VINSERTF32X4 gathers the inputs of blocks k..k+3), the radix-12
+// body of comp12ZBody with no twiddles. l1 mod 4 is finished by one 256-bit
+// and/or one 128-bit step, the AVX2 kernel's own bodies. Experimental (go-fft
+// exp/last512): measures whether 512 bits help a twiddle-free last pass.
+func (c *Kernels) last12z512(f *emit.File, name string) {
+	sig := asm.Layout(
+		[]string{"cc", "ch", "k", "l1"},
+		[]asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}, nil, nil,
+	)
+	b := asm.NewFunc(name, sig, comp12Spill)
+	z := skEmit{c: c, b: b, w: "Z", last: 12, wide: true}
+	y := skEmit{c: c, b: b, w: "Y", last: 12, wide: true}
+	x := skEmit{c: c, b: b, w: "X", last: 12, wide: true}
+	b.LoadArg("cc", "AX").LoadArg("ch", "BX").LoadArg("k", "R14").LoadArg("l1", "DX")
+	b.Raw("MOVQ DX, R9").
+		Raw("SHRQ $2, R9"). // block quads
+		Raw("SHLQ $4, DX"). // OS
+		Raw("LEAQ (DX)(DX*2), R13").
+		Raw("LEAQ (BX)(DX*4), DI").
+		Raw("LEAQ (BX)(DX*8), R11").
+		Raw("loop:").
+		Raw("TESTQ R9, R9").
+		Raw("JZ pair")
+	z.comp12ZBody(false)
+	b.Raw("ADDQ $%d, AX", 64*12)
+	for _, r := range []string{"BX", "DI", "R11"} {
+		b.Raw("ADDQ $64, %s", r)
+	}
+	b.Raw("DECQ R9").
+		Raw("JMP loop").
+		Raw("pair:").
+		Raw("TESTQ $32, DX"). // l1 & 2
+		Raw("JZ single")
+	y.comp12Body(false)
+	b.Raw("ADDQ $%d, AX", 32*12)
+	for _, r := range []string{"BX", "DI", "R11"} {
+		b.Raw("ADDQ $32, %s", r)
+	}
+	b.Raw("single:").
+		Raw("TESTQ $16, DX"). // l1 & 1
+		Raw("JZ done")
+	x.comp12Body(false)
+	b.Raw("done:")
+	zeroHighZ(b)
+	b.Raw("VZEROUPPER").
+		Ret()
+	f.Add(b.Func())
+}
