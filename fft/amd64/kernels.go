@@ -99,11 +99,6 @@ type Kernels struct {
 	// SSE2 builders do not read it. The kernels it builds use FMA3 and must
 	// be gated on it (asm.FeatureProbe with asm.FMA).
 	FMA bool
-	// DupTW makes Pass512's radix 6 read pre-duplicated twiddles, the layout
-	// radix 16 reads: per twiddle a vector [wr, wr] per point and then a
-	// vector [−wi, wi] per point, which costs two instructions less per
-	// product and doubles the table.
-	DupTW bool
 }
 
 // check panics unless r is one of the radices a builder supports.

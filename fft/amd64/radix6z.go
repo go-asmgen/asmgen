@@ -76,9 +76,9 @@ func (c *Kernels) pass6z512(f *emit.File, name string) {
 		[]asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64, asm.Int64}, nil, nil,
 	)
 	b := asm.NewFunc(name, sig, 0)
-	z := skEmit{c: c, b: b, w: "Z", wide: true, g: 4, dup: c.DupTW}
-	y := skEmit{c: c, b: b, w: "Y", wide: true, g: 2, dup: c.DupTW}
-	x := skEmit{c: c, b: b, w: "X", wide: true, g: 1, dup: c.DupTW}
+	z := skEmit{c: c, b: b, w: "Z", wide: true, g: 4}
+	y := skEmit{c: c, b: b, w: "Y", wide: true, g: 2}
+	x := skEmit{c: c, b: b, w: "X", wide: true, g: 1}
 	b.Raw("MOVQ $3, R9").Raw("KMOVB R9, K1") // lanes 0-1: the i = 0 point
 	b.LoadArg("cc", "AX").LoadArg("ch", "BX").LoadArg("tw", "R15").LoadArg("k", "R14").
 		LoadArg("ido", "CX").LoadArg("l1", "R8")
