@@ -574,7 +574,7 @@ func skNextBlock(b *asm.Builder, r int) {
 }
 
 // Pass512 emits name(cc, ch, tw *complex128, k *float64, ido, l1 int): Pass's
-// radix-r pass (r = 2, 4, 8, 10, 12, 15 or 20) with four points per ZMM register. It
+// radix-r pass (r = 2, 4, 8, 9, 10, 12, 15 or 20) with four points per ZMM register. It
 // needs ido >= 4; ido mod 4 is finished with one 256-bit and/or one 128-bit
 // step, the same bodies the AVX2 kernel runs. The
 // constants table has 64-byte rows (the offsets of Kernels.K doubled), and it
@@ -582,7 +582,11 @@ func skNextBlock(b *asm.Builder, r int) {
 // instruction AVX-512 lacks at this width is exact: VADDSUBPD becomes a sign
 // flip and an add, VXORPD becomes VPXORQ, the i = 0 blend uses opmask K1.
 func (c *Kernels) Pass512(f *emit.File, name string, r int) {
-	check("Pass512", r, 2, 4, 8, 10, 12, 15, 20)
+	check("Pass512", r, 2, 4, 8, 9, 10, 12, 15, 20)
+	if r == 9 {
+		c.pass9z512(f, name)
+		return
+	}
 	if r == 15 || r == 20 {
 		c.pass5qz512(f, name, r/5)
 		return
