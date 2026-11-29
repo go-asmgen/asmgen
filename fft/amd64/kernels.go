@@ -67,6 +67,9 @@ type Consts struct {
 	// every lane, then a row [−ss, ss], ss = s·sin θ, θ = 2π·e/32 (two
 	// rows per exponent, 28 in all).
 	R32 int
+	// SS3, read by Pass512's radix 6 only, is the row [−ss, ss] with ss =
+	// s·sin(2π/3): the radix-3 rotation and its constant in one fused product.
+	SS3 int
 }
 
 // SplitConsts gives the byte offsets of the 32-byte rows of the split-layout
@@ -96,6 +99,11 @@ type Kernels struct {
 	// SSE2 builders do not read it. The kernels it builds use FMA3 and must
 	// be gated on it (asm.FeatureProbe with asm.FMA).
 	FMA bool
+	// DupTW makes Pass512's radix 6 read pre-duplicated twiddles, the layout
+	// radix 16 reads: per twiddle a vector [wr, wr] per point and then a
+	// vector [−wi, wi] per point, which costs two instructions less per
+	// product and doubles the table.
+	DupTW bool
 }
 
 // check panics unless r is one of the radices a builder supports.

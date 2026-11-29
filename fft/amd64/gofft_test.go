@@ -22,6 +22,7 @@ var goFFT = &Kernels{
 		R16SS1: 416, R16SSH: 448, R16SSC1: 480, R16SSN1: 512,
 		R9C1: 544, R9S1: 576, R9C2: 608, R9S2: 640, R9C4: 672, R9S4: 704,
 		R32: 736,
+		SS3: 1632,
 	},
 	SplitK: SplitConsts{H: 0, Neg: 32, Half: 64, Sin120: 96, C51: 128, C52: 160, S51: 192, S52: 224, R32: 256},
 }
