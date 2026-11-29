@@ -67,6 +67,9 @@ type Consts struct {
 	// every lane, then a row [−ss, ss], ss = s·sin θ, θ = 2π·e/32 (two
 	// rows per exponent, 28 in all).
 	R32 int
+	// SS3, read by Pass512's radix 6 only, is the row [−ss, ss] with ss =
+	// s·sin(2π/3): the radix-3 rotation and its constant in one fused product.
+	SS3 int
 }
 
 // SplitConsts gives the byte offsets of the 32-byte rows of the split-layout
