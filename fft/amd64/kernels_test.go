@@ -32,6 +32,7 @@ var golden = map[string]func(f *emit.File){
 	"pass16_fma":          func(f *emit.File) { goFFTFMA.Pass(f, "pass16", 16) },
 	"last3":               func(f *emit.File) { goFFT.Last(f, "last3", 3) },
 	"last9_fma":           func(f *emit.File) { goFFTFMA.Last(f, "last9", 9) },
+	"last12_scaled":       func(f *emit.File) { goFFT.LastScaled(f, "last12s", 12) },
 	"pass512_4":           func(f *emit.File) { goFFT.Pass512(f, "pass4", 4) },
 	"pass512_12_fma":      func(f *emit.File) { goFFTFMA.Pass512(f, "pass12", 12) },
 	"pass512_10_fma":      func(f *emit.File) { goFFTFMA.Pass512(f, "pass10", 10) },
@@ -155,6 +156,7 @@ func TestRadixRefused(t *testing.T) {
 	for _, f := range []func(*emit.File){
 		func(f *emit.File) { k.Pass(f, "x", 7) },
 		func(f *emit.File) { k.Last(f, "x", 6) },
+		func(f *emit.File) { k.LastScaled(f, "x", 8) }, // only radix 12 has a scaled final pass
 		func(f *emit.File) { k.Pass512(f, "x", 3) },
 		func(f *emit.File) { k.Last512(f, "x", 16) },
 		func(f *emit.File) { k.LastRun(f, "x", 5) },

@@ -57,6 +57,10 @@ type skEmit struct {
 	// place of skIn and skOut: the radix-10/15/20 kernels (Round 26) have
 	// more streams than those reach.
 	addr func(out bool, j int) string
+	// scale multiplies every stored value of a final pass by the scalar the
+	// kernel broadcast to register 15 (LastScaled). Only a body that leaves
+	// register 15 untouched may set it.
+	scale bool
 }
 
 // inAddr and outAddr address input and output stream j.
@@ -170,9 +174,17 @@ func (e skEmit) in(dst, j int) {
 		}
 	}
 }
-func (e skEmit) st(src int, addr string) { e.raw("VMOVUPD %s, %s", e.v(src), addr) }
-func (e skEmit) add(dst, a, b int)       { e.raw("VADDPD %s, %s, %s", e.v(b), e.v(a), e.v(dst)) }
-func (e skEmit) sub(dst, a, b int)       { e.raw("VSUBPD %s, %s, %s", e.v(b), e.v(a), e.v(dst)) }
+
+// st stores register src. A scaled final pass (e.scale) first multiplies it by
+// the broadcast scale held in register 15 for the whole kernel.
+func (e skEmit) st(src int, addr string) {
+	if e.scale {
+		e.raw("VMULPD %s, %s, %s", e.v(15), e.v(src), e.v(src))
+	}
+	e.raw("VMOVUPD %s, %s", e.v(src), addr)
+}
+func (e skEmit) add(dst, a, b int) { e.raw("VADDPD %s, %s, %s", e.v(b), e.v(a), e.v(dst)) }
+func (e skEmit) sub(dst, a, b int) { e.raw("VSUBPD %s, %s, %s", e.v(b), e.v(a), e.v(dst)) }
 func (e skEmit) mulk(dst, a int, off int) {
 	e.raw("VMULPD %d(R14), %s, %s", e.k(off), e.v(a), e.v(dst))
 }
@@ -972,6 +984,15 @@ func (c *Kernels) Last(f *emit.File, name string, r int) {
 	default:
 		c.last(f, name, r)
 	}
+}
+
+// LastScaled emits name(cc, ch *complex128, k *float64, l1 int, s float64):
+// Last's radix-12 final pass with every output multiplied by s as it is
+// stored (one extra rounding, VMULPD), so an inverse transform can fold its
+// 1/n normalisation into its last pass. Last's own output is unchanged.
+func (c *Kernels) LastScaled(f *emit.File, name string, r int) {
+	check("LastScaled", r, 12)
+	c.last12s(f, name, true)
 }
 
 // LastRun emits name(cc, ch *complex128, k *float64, os, runs, run, gap int),

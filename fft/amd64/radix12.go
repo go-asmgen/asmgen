@@ -171,15 +171,26 @@ func (c *Kernels) pass12(f *emit.File, name string) {
 // last12 emits Last's radix-12 final pass (ido == 1), two
 // blocks per register as in Last, an odd l1 finished by one
 // 128-bit step.
-func (c *Kernels) last12(f *emit.File, name string) {
-	sig := asm.Layout(
-		[]string{"cc", "ch", "k", "l1"},
-		[]asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}, nil, nil,
-	)
+func (c *Kernels) last12(f *emit.File, name string) { c.last12s(f, name, false) }
+
+// last12s is last12, with the extra argument s and the scaled stores when
+// scaled (LastScaled); without it, the output is last12's, line for line.
+func (c *Kernels) last12s(f *emit.File, name string, scaled bool) {
+	names, types := []string{"cc", "ch", "k", "l1"}, []asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}
+	if scaled {
+		names, types = append(names, "s"), append(types, asm.Float64)
+	}
+	sig := asm.Layout(names, types, nil, nil)
 	b := asm.NewFunc(name, sig, comp12Spill)
-	y := skEmit{c: c, b: b, w: "Y", last: 12}
-	x := skEmit{c: c, b: b, w: "X", last: 12}
+	y := skEmit{c: c, b: b, w: "Y", last: 12, scale: scaled}
+	x := skEmit{c: c, b: b, w: "X", last: 12, scale: scaled}
 	b.LoadArg("cc", "AX").LoadArg("ch", "BX").LoadArg("k", "R14").LoadArg("l1", "DX")
+	if scaled {
+		// One VEX load-and-broadcast of the 64-bit s into all four lanes of
+		// Y15 (VBROADCASTSD ymm1, m64, Intel SDM vol. 2): no legacy-SSE
+		// MOVSD, so no SSE/AVX transition. s is the fifth argument, at 32(FP).
+		b.Raw("VBROADCASTSD s+32(FP), Y15")
+	}
 	b.Raw("MOVQ DX, R9").
 		Raw("SHRQ $1, R9"). // block pairs
 		Raw("SHLQ $4, DX"). // OS
