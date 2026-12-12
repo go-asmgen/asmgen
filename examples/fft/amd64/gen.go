@@ -22,6 +22,11 @@ func main() {
 	k := &fft.Kernels{K: fft.Consts{Sign: 0}}
 	k.Pass(f, "pass4", 4)
 	k.Last(f, "last4", 4)
+	// The radix-12 final pass also reads Half and Sin120; its scaled twin
+	// multiplies every store by s.
+	k12 := &fft.Kernels{K: fft.Consts{Sign: 0, Half: 32, Sin120: 64}}
+	k12.Last(f, "last12", 12)
+	k12.LastScaled(f, "last12s", 12)
 	f.Add(amd64.FeatureProbe("hasAVX2", amd64.AVX2))
 	if err := os.WriteFile("fft_amd64.s", []byte(f.String()), 0o644); err != nil {
 		fmt.Fprintln(os.Stderr, err)

@@ -186,8 +186,10 @@ func (c *Kernels) last12s(f *emit.File, name string, scaled bool) {
 	x := skEmit{c: c, b: b, w: "X", last: 12, scale: scaled}
 	b.LoadArg("cc", "AX").LoadArg("ch", "BX").LoadArg("k", "R14").LoadArg("l1", "DX")
 	if scaled {
-		// MOVSD zeroes nothing in Y15's upper lanes by itself: broadcast.
-		b.LoadArg("s", "X15").Raw("VBROADCASTSD X15, Y15")
+		// One VEX load-and-broadcast of the 64-bit s into all four lanes of
+		// Y15 (VBROADCASTSD ymm1, m64, Intel SDM vol. 2): no legacy-SSE
+		// MOVSD, so no SSE/AVX transition. s is the fifth argument, at 32(FP).
+		b.Raw("VBROADCASTSD s+32(FP), Y15")
 	}
 	b.Raw("MOVQ DX, R9").
 		Raw("SHRQ $1, R9"). // block pairs

@@ -15,6 +15,12 @@ func cmulAVX2(dst, a, b *complex128, quads int)
 func pass4(cc, ch, tw *complex128, k *float64, ido, l1 int)
 func last4(cc, ch *complex128, k *float64, l1 int)
 
+// last12 is the radix-12 final pass (Kernels.Last, ido == 1) and last12s its
+// twin that multiplies every store by s (Kernels.LastScaled). k is a table of
+// 12 float64: Sign at 0, Half at 32, Sin120 at 64.
+func last12(cc, ch *complex128, k *float64, l1 int)
+func last12s(cc, ch *complex128, k *float64, l1 int, s float64)
+
 // hasAVX2 reports whether the CPU and the OS support AVX2, which cmulAVX2,
 // pass4 and last4 need.
 func hasAVX2() bool
