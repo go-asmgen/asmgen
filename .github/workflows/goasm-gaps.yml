@@ -137,12 +137,12 @@ jobs:
     permissions:
       issues: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: verdicts
           path: ${{ runner.temp }}
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: cls
           path: ${{ runner.temp }}
