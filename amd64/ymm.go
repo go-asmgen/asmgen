@@ -114,15 +114,16 @@ func (b *Builder) VMOVDQA(dst, src YReg) *Builder {
 	return b
 }
 
-// VMOVDQU emits an unaligned 256-bit load, dst = *mem. mem is a Plan 9
-// operand such as "(AX)" or "32(SI)".
-func (b *Builder) VMOVDQU(dst YReg, mem string) *Builder {
+// VMOVDQU emits an unaligned load, dst = *mem, of 256 bits for a YReg and 128
+// for an XReg. mem is a Plan 9 operand such as "(AX)" or "32(SI)".
+func (b *Builder) VMOVDQU(dst VReg, mem string) *Builder {
 	b.yinsn("VMOVDQU %s, %s", mem, dst)
 	return b
 }
 
-// VMOVDQUStore emits an unaligned 256-bit store, *mem = src.
-func (b *Builder) VMOVDQUStore(mem string, src YReg) *Builder {
+// VMOVDQUStore emits an unaligned store, *mem = src, of 256 bits for a YReg
+// and 128 for an XReg.
+func (b *Builder) VMOVDQUStore(mem string, src VReg) *Builder {
 	b.yinsn("VMOVDQU %s, %s", src, mem)
 	return b
 }
@@ -192,6 +193,8 @@ func (b *Builder) yinsn(format string, args ...any) {
 	for i, a := range args {
 		switch r := a.(type) {
 		case YReg:
+			args[i] = r.String()
+		case XReg:
 			args[i] = r.String()
 		case ZReg:
 			args[i] = r.String()
