@@ -130,6 +130,17 @@ of in the assembler. They are what a bitsliced cipher is written in
 (go-encryptions/serpent's 8-block kernel). `examples/simd/amd64` runs them on an
 AVX2 machine against Go's own operators.
 
+**amd64 byte- and word-lane ops (AVX2), 128 or 256 bits**: `amd64.XReg`
+(`X0`..`X15`) and the `amd64.VReg` interface (an `XReg` or a `YReg`; the
+registers of one instruction must share a width, a mix panics at generation
+time). `VPMADDUBSW`, `VPADDSW`, `VPMINSW`, `VPMAXSW`, `VPSRAW` (count 0..15),
+`VPACKUSWB`, `VPSHUFB`, `VPUNPCKLBW`/`VPUNPCKHBW`, `VPAVGB`/`VPAVGBMem`,
+`VPBROADCASTW`, and the 32- and 64-bit scalar moves `VMOVD`/`VMOVQ` with their
+`Store` forms; `VMOVDQU` and `VMOVDQUStore` now take either width. They are what
+an 8-bit convolution is written in (go-videodsp/kernels `genvp9conv`). The
+tests check the Intel-to-Plan 9 operand order and read every instruction back
+through `cmd/asm` and `objdump`.
+
 **amd64 512-bit integer ops (AVX-512F)**: `amd64.ZReg` (`Z0`..`Z31`) with
 `VPTERNLOGD` (one instruction for any three-input boolean function; the
 immediate is the truth table, bit `dst<<2|x<<1|y`), `VPROLD` (the native
