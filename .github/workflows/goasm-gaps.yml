@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-go@v7
         with:
           # Deliberately the channel, not a pinned version: this job's
           # question is what the NEWEST Go release can assemble. ci.yml pins.
