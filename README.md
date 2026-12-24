@@ -141,6 +141,13 @@ an 8-bit convolution is written in (go-videodsp/kernels `genvp9conv`). The
 tests check the Intel-to-Plan 9 operand order and read every instruction back
 through `cmd/asm` and `objdump`.
 
+**amd64 widening, word and dword ops (AVX2)**: `VPMOVZXBW`/`VPMOVZXBWMem`,
+`VPADDW`, `VPSUBW`, `VPMULLW`, `VPMULHRSW`, `VPMADDWDMem`, `VPSLLW` (count
+0..15), `VPSRAD` (count 0..31), `VPACKSSDW`, `VPUNPCKLWD`/`VPUNPCKHWD`,
+`VEXTRACTI128` and `VPBROADCASTDReg`; `VPADDD`, `VMOVDQA` and `VPBROADCASTD`
+now take either width. They are what a six-tap interpolation filter is written
+in (go-videodsp/kernels `genluma86`), tested the same way.
+
 **amd64 512-bit integer ops (AVX-512F)**: `amd64.ZReg` (`Z0`..`Z31`) with
 `VPTERNLOGD` (one instruction for any three-input boolean function; the
 immediate is the truth table, bit `dst<<2|x<<1|y`), `VPROLD` (the native

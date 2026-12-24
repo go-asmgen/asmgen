@@ -61,8 +61,8 @@ func (b *Builder) VPOR(dst, x, y YReg) *Builder { return b.vex3("VPOR", dst, x, 
 // source, as in the Intel manual (and a classic slip when writing x &^ y).
 func (b *Builder) VPANDN(dst, x, y YReg) *Builder { return b.vex3("VPANDN", dst, x, y) }
 
-// VPADDD emits eight 32-bit lane additions, dst = x + y.
-func (b *Builder) VPADDD(dst, x, y YReg) *Builder { return b.vex3("VPADDD", dst, x, y) }
+// VPADDD emits dst = x + y on each 32-bit lane, at either width.
+func (b *Builder) VPADDD(dst, x, y VReg) *Builder { return b.vexw3("VPADDD", dst, x, y) }
 
 // VPCMPEQD emits dst = (x == y) per 32-bit lane; with x == y it is the
 // all-ones register, the cheapest way to make one (see Ones).
@@ -108,8 +108,9 @@ func (b *Builder) RotL32(dst, x YReg, n int, tmp YReg) *Builder {
 	return b.VPOR(dst, dst, tmp)
 }
 
-// VMOVDQA emits a register-to-register copy, dst = src.
-func (b *Builder) VMOVDQA(dst, src YReg) *Builder {
+// VMOVDQA emits a register-to-register copy, dst = src, at either width.
+func (b *Builder) VMOVDQA(dst, src VReg) *Builder {
+	sameWidth("VMOVDQA", dst, src)
 	b.yinsn("VMOVDQA %s, %s", src, dst)
 	return b
 }
@@ -128,8 +129,9 @@ func (b *Builder) VMOVDQUStore(mem string, src VReg) *Builder {
 	return b
 }
 
-// VPBROADCASTD emits dst = the 32-bit word at mem in all eight lanes.
-func (b *Builder) VPBROADCASTD(dst YReg, mem string) *Builder {
+// VPBROADCASTD emits dst = the 32-bit word at mem in every lane (see
+// VPBROADCASTDReg for an XMM source).
+func (b *Builder) VPBROADCASTD(dst VReg, mem string) *Builder {
 	b.yinsn("VPBROADCASTD %s, %s", mem, dst)
 	return b
 }
