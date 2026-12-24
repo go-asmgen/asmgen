@@ -144,8 +144,9 @@ func (b *Builder) VPUNPCKLDQ(dst, x, y YReg) *Builder { return b.vex3("VPUNPCKLD
 // dst = x2 y2 x3 y3.
 func (b *Builder) VPUNPCKHDQ(dst, x, y YReg) *Builder { return b.vex3("VPUNPCKHDQ", dst, x, y) }
 
-// VPUNPCKLQDQ interleaves the low 64-bit word of each half: dst = x.lo y.lo.
-func (b *Builder) VPUNPCKLQDQ(dst, x, y YReg) *Builder { return b.vex3("VPUNPCKLQDQ", dst, x, y) }
+// VPUNPCKLQDQ interleaves the low 64-bit word of each 128-bit half:
+// dst = x.lo y.lo, at either width.
+func (b *Builder) VPUNPCKLQDQ(dst, x, y VReg) *Builder { return b.vexw3("VPUNPCKLQDQ", dst, x, y) }
 
 // VPUNPCKHQDQ interleaves the high 64-bit word of each half: dst = x.hi y.hi.
 func (b *Builder) VPUNPCKHQDQ(dst, x, y YReg) *Builder { return b.vex3("VPUNPCKHQDQ", dst, x, y) }

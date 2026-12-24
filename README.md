@@ -148,6 +148,12 @@ through `cmd/asm` and `objdump`.
 now take either width. They are what a six-tap interpolation filter is written
 in (go-videodsp/kernels `genluma86`), tested the same way.
 
+**amd64 weighted prediction ops (AVX2)**: `VPBROADCASTWReg`,
+`VPINSRDMem`/`VPINSRQMem`, `VPEXTRDStore`/`VPEXTRQStore`,
+`VEXTRACTI128Store`, `VPERMQ`, the register-count shifts `VPSRAWReg` and
+`VPSRADReg`, and the register form `VPMADDWD`; `VPUNPCKLQDQ` now takes either
+width. For go-videodsp/kernels `genweight86`, tested the same way.
+
 **amd64 512-bit integer ops (AVX-512F)**: `amd64.ZReg` (`Z0`..`Z31`) with
 `VPTERNLOGD` (one instruction for any three-input boolean function; the
 immediate is the truth table, bit `dst<<2|x<<1|y`), `VPROLD` (the native
