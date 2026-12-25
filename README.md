@@ -154,6 +154,9 @@ in (go-videodsp/kernels `genluma86`), tested the same way.
 `VPSRADReg`, and the register form `VPMADDWD`; `VPUNPCKLQDQ` now takes either
 width. For go-videodsp/kernels `genweight86`, tested the same way.
 
+**amd64 chroma interpolation ops (AVX2)**: `VPSRLW` (16-bit lanes) and
+`VPEXTRWStore`. For go-videodsp/kernels `genchroma`, tested the same way.
+
 **amd64 512-bit integer ops (AVX-512F)**: `amd64.ZReg` (`Z0`..`Z31`) with
 `VPTERNLOGD` (one instruction for any three-input boolean function; the
 immediate is the truth table, bit `dst<<2|x<<1|y`), `VPROLD` (the native
@@ -181,6 +184,14 @@ bit-identical over 2.4M lanes. Their float32 counterparts on the `.S4`
 arrangement (four float32 lanes) are `VFADD4S`, `VFSUB4S`, `VFMUL4S`,
 `VFNEG4S`, `VFMLA4S` and `VFMLS4S`, checked against the system assembler the
 same way.
+
+**arm64 vector integer ops**: `Builder.VUMULL8H`, `VUMLAL8H` (bytes widened
+by a multiply), `VMUL8H`, `VMLA8H`, `VSRSHR8H`, `VXTN8B`, `VURHADD8B`,
+`VORR16B`, `VDUP8B`/`VDUP8H` (from a general register), `VLD1x8B`/`VST1x8B`
+and the lane moves `VMOVInsS`/`VMOVInsH`/`VMOVExtS`/`VMOVExtH`. Registers come
+in A64 order (`d, n, m`) and the Plan 9 mnemonics are emitted, checked against
+the system assembler like the float forms above. For go-videodsp/kernels
+`genchroma`.
 
 **arm64 multiply by element, which the Go assembler lacks**: `cmd/asm` has
 the vector-by-vector `VFMLA`/`VFMLS`/`VFMUL` but not their indexed forms
