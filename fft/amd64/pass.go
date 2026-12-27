@@ -59,8 +59,12 @@ type skEmit struct {
 	addr func(out bool, j int) string
 	// scale multiplies every stored value of a final pass by the scalar the
 	// kernel broadcast to register 15 (LastScaled). Only a body that leaves
-	// register 15 untouched may set it.
+	// register 15 untouched may set it without scaleAt.
 	scale bool
+	// scaleAt, when set, is the memory operand holding the broadcast scalar
+	// (32 bytes) that st multiplies by instead of register 15: body16 uses
+	// all sixteen registers, so its scalar lives in the frame.
+	scaleAt string
 }
 
 // inAddr and outAddr address input and output stream j.
@@ -176,10 +180,15 @@ func (e skEmit) in(dst, j int) {
 }
 
 // st stores register src. A scaled final pass (e.scale) first multiplies it by
-// the broadcast scale held in register 15 for the whole kernel.
+// the broadcast scale held in register 15 for the whole kernel, or at
+// e.scaleAt.
 func (e skEmit) st(src int, addr string) {
 	if e.scale {
-		e.raw("VMULPD %s, %s, %s", e.v(15), e.v(src), e.v(src))
+		by := e.scaleAt
+		if by == "" {
+			by = e.v(15)
+		}
+		e.raw("VMULPD %s, %s, %s", by, e.v(src), e.v(src))
 	}
 	e.raw("VMOVUPD %s, %s", e.v(src), addr)
 }
@@ -987,11 +996,15 @@ func (c *Kernels) Last(f *emit.File, name string, r int) {
 }
 
 // LastScaled emits name(cc, ch *complex128, k *float64, l1 int, s float64):
-// Last's radix-12 final pass with every output multiplied by s as it is
-// stored (one extra rounding, VMULPD), so an inverse transform can fold its
+// Last's radix-12 or radix-16 final pass with every output multiplied by s as
+// it is stored (one extra rounding, VMULPD), so an inverse transform can fold its
 // 1/n normalisation into its last pass. Last's own output is unchanged.
 func (c *Kernels) LastScaled(f *emit.File, name string, r int) {
-	check("LastScaled", r, 12)
+	check("LastScaled", r, 12, 16)
+	if r == 16 {
+		c.last16s(f, name, true)
+		return
+	}
 	c.last12s(f, name, true)
 }
 
