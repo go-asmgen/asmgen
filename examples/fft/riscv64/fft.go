@@ -1,3 +1,5 @@
+//go:build riscv64 || generate
+
 // Package fft runs the kernel built by go-asmgen's fft/riscv64 package: the
 // pointwise complex product.
 package fft

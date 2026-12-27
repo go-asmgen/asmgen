@@ -1,3 +1,5 @@
+//go:build s390x || generate
+
 // Package fft runs the kernel built by go-asmgen's fft/s390x package: the
 // pointwise complex product.
 package fft

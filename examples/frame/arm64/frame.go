@@ -1,3 +1,5 @@
+//go:build arm64 || generate
+
 package frame
 
 //go:generate go run gen.go

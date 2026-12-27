@@ -1,3 +1,5 @@
+//go:build riscv64 || generate
+
 package types
 
 //go:generate go run gen.go
