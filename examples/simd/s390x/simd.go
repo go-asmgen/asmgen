@@ -1,3 +1,5 @@
+//go:build s390x || generate
+
 package simd
 
 //go:generate go run gen.go

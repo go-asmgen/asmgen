@@ -1,3 +1,5 @@
+//go:build amd64 || generate
+
 // Package fft runs kernels built by go-asmgen's fft/amd64 package: the
 // pointwise complex products and a 16-point FFT of two radix-4 passes.
 package fft

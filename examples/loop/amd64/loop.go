@@ -1,3 +1,5 @@
+//go:build amd64 || generate
+
 package loop
 
 //go:generate go run gen.go

@@ -1,3 +1,5 @@
+//go:build loong64 || generate
+
 package types
 
 //go:generate go run gen.go

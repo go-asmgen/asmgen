@@ -165,6 +165,10 @@ jobs:
       - name: Build
         run: go build ./examples/add/... ./examples/types/... ./examples/aggregate/... ./examples/simd/arm64/... ./examples/array/arm64/... ./examples/frame/arm64/... ./examples/loop/arm64/... ./examples/fft/arm64/...
 
+      # A targeted build misses declarations whose assembly belongs to another GOARCH.
+      - name: Build all packages on arm64
+        run: go build ./...
+
       - name: Test (runtime correctness on native arm64, incl. NEON SIMD)
         run: go test ./examples/add/... ./examples/types/... ./examples/aggregate/... ./examples/simd/arm64/... ./examples/array/arm64/... ./examples/frame/arm64/... ./examples/loop/arm64/... ./examples/fft/arm64/...
 

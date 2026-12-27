@@ -1,3 +1,5 @@
+//go:build ppc64le || generate
+
 package simd
 
 //go:generate go run gen.go
