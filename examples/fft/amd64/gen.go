@@ -27,7 +27,23 @@ func main() {
 	k12 := &fft.Kernels{K: fft.Consts{Sign: 0, Half: 32, Sin120: 64}}
 	k12.Last(f, "last12", 12)
 	k12.LastScaled(f, "last12s", 12)
+	// The radix-16 final pass, default and FMA, each with its scaled twin. Its
+	// table is table16 in last16_test.go.
+	k16 := fft.Consts{
+		Sign: 0, H: 32,
+		R16C1: 64, R16S1: 96, R16NH: 128, R16NC1: 160,
+		R16SS1: 192, R16SSH: 224, R16SSC1: 256, R16SSN1: 288,
+	}
+	for _, v := range []struct {
+		suffix string
+		fma    bool
+	}{{"", false}, {"FMA", true}} {
+		k := &fft.Kernels{K: k16, FMA: v.fma}
+		k.Last(f, "last16"+v.suffix, 16)
+		k.LastScaled(f, "last16s"+v.suffix, 16)
+	}
 	f.Add(amd64.FeatureProbe("hasAVX2", amd64.AVX2))
+	f.Add(amd64.FeatureProbe("hasFMA", amd64.FMA))
 	if err := os.WriteFile("fft_amd64.s", []byte(f.String()), 0o644); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

@@ -41,6 +41,9 @@ const (
 	radix16Blocks = 256 // blocks left (pass kernel)
 	radix16Groups = 264 // four-point groups left (pass kernel)
 	radix16Frame  = 272
+	// The scaled final pass (LastScaled) keeps s, broadcast to 32 bytes, just
+	// above the spilled values.
+	radix16Scale = radix16Spill
 )
 
 // r16keep is the register that holds stage-1 value (n2, k1), k1 = 0 or 1,
@@ -242,15 +245,29 @@ func (c *Kernels) pass16(f *emit.File, name string) {
 
 // last16 emits Last's radix-16 final pass (ido == 1), two blocks per
 // register as in last, an odd l1 finished by one 128-bit step.
-func (c *Kernels) last16(f *emit.File, name string) {
-	sig := asm.Layout(
-		[]string{"cc", "ch", "k", "l1"},
-		[]asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}, nil, nil,
-	)
-	b := asm.NewFunc(name, sig, radix16Spill)
-	y := skEmit{c: c, b: b, w: "Y", last: 16}
-	x := skEmit{c: c, b: b, w: "X", last: 16}
+func (c *Kernels) last16(f *emit.File, name string) { c.last16s(f, name, false) }
+
+// last16s is last16, with the extra argument s and the scaled stores when
+// scaled (LastScaled); without it, the output is last16's, line for line.
+func (c *Kernels) last16s(f *emit.File, name string, scaled bool) {
+	names, types := []string{"cc", "ch", "k", "l1"}, []asm.Type{asm.Ptr, asm.Ptr, asm.Ptr, asm.Int64}
+	frame, scaleAt := radix16Spill, ""
+	if scaled {
+		names, types = append(names, "s"), append(types, asm.Float64)
+		frame, scaleAt = radix16Scale+32, fmt.Sprintf("%d(SP)", radix16Scale)
+	}
+	sig := asm.Layout(names, types, nil, nil)
+	b := asm.NewFunc(name, sig, frame)
+	y := skEmit{c: c, b: b, w: "Y", last: 16, scale: scaled, scaleAt: scaleAt}
+	x := skEmit{c: c, b: b, w: "X", last: 16, scale: scaled, scaleAt: scaleAt}
 	b.LoadArg("cc", "AX").LoadArg("ch", "BX").LoadArg("k", "R14").LoadArg("l1", "DX")
+	if scaled {
+		// body16 overwrites every vector register, so s is broadcast once
+		// into the frame and each store multiplies from there (the 128-bit
+		// tail reads its low half). s is the fifth argument, at 32(FP).
+		b.Raw("VBROADCASTSD s+32(FP), Y0").
+			Raw("VMOVUPD Y0, %s", scaleAt)
+	}
 	b.Raw("MOVQ DX, R9").
 		Raw("SHRQ $1, R9"). // block pairs
 		Raw("SHLQ $4, DX"). // OS

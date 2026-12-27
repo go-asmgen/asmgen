@@ -21,6 +21,18 @@ func last4(cc, ch *complex128, k *float64, l1 int)
 func last12(cc, ch *complex128, k *float64, l1 int)
 func last12s(cc, ch *complex128, k *float64, l1 int, s float64)
 
+// last16 is the radix-16 final pass (Kernels.Last, ido == 1) and last16s its
+// twin that multiplies every store by s (Kernels.LastScaled); the FMA pair is
+// built with Kernels.FMA. k is table16's 40 float64.
+func last16(cc, ch *complex128, k *float64, l1 int)
+func last16s(cc, ch *complex128, k *float64, l1 int, s float64)
+func last16FMA(cc, ch *complex128, k *float64, l1 int)
+func last16sFMA(cc, ch *complex128, k *float64, l1 int, s float64)
+
+// hasFMA reports whether the CPU and the OS support FMA3, which last16FMA and
+// last16sFMA need besides AVX2.
+func hasFMA() bool
+
 // hasAVX2 reports whether the CPU and the OS support AVX2, which cmulAVX2,
 // pass4 and last4 need.
 func hasAVX2() bool
